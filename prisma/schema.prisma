@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  HR_MANAGER
+  EMPLOYEE
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Company {
+  id          String     @id @default(cuid())
+  name        String
+  domain      String?    @unique
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  users       User[]
+  employees   Employee[]
+  departments Department[]
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         Role
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId   String?
+  employee     Employee? @relation(fields: [employeeId], references: [id])
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([companyId, role])
+}
+
+model Department {
+  id        String     @id @default(cuid())
+  name      String
+  companyId String
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employees Employee[]
+
+  @@unique([companyId, name])
+}
+
+model Employee {
+  id              String       @id @default(cuid())
+  companyId       String
+  company         Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  firstName       String
+  lastName        String
+  email           String
+  phone           String?
+  dateOfBirth     DateTime?
+  address         String?
+  jobTitle        String
+  departmentId    String?
+  department      Department?  @relation(fields: [departmentId], references: [id])
+  salary          Decimal      @db.Decimal(12, 2)
+  contractType    String
+  contractStartAt DateTime
+  contractEndAt   DateTime?
+  attendanceLogs  Attendance[]
+  payrollRecords  Payroll[]
+  leaveRequests   LeaveRequest[]
+  documents       Document[]
+  user            User?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([companyId, email])
+  @@index([companyId, departmentId])
+}
+
+model Attendance {
+  id         String    @id @default(cuid())
+  companyId  String
+  employeeId String
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  checkInAt  DateTime
+  checkOutAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([companyId, employeeId, checkInAt])
+}
+
+model Payroll {
+  id          String   @id @default(cuid())
+  companyId   String
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  month       Int
+  year        Int
+  baseSalary  Decimal  @db.Decimal(12, 2)
+  bonuses     Decimal  @default(0) @db.Decimal(12, 2)
+  deductions  Decimal  @default(0) @db.Decimal(12, 2)
+  netSalary   Decimal  @db.Decimal(12, 2)
+  salarySlip  String?
+  createdAt   DateTime @default(now())
+
+  @@unique([companyId, employeeId, month, year])
+  @@index([companyId, year, month])
+}
+
+model LeaveRequest {
+  id         String      @id @default(cuid())
+  companyId  String
+  employeeId String
+  employee   Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  startDate  DateTime
+  endDate    DateTime
+  reason     String
+  status     LeaveStatus @default(PENDING)
+  reviewedBy String?
+  reviewedAt DateTime?
+  createdAt  DateTime    @default(now())
+
+  @@index([companyId, employeeId, status])
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  companyId   String
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  name        String
+  type        String
+  fileUrl     String
+  uploadedBy  String
+  extractedAI Json?
+  createdAt   DateTime @default(now())
+
+  @@index([companyId, employeeId])
+}
