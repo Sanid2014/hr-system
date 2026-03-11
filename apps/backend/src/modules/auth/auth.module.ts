@@ -5,6 +5,7 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './jwt.strategy';
 import { PrismaService } from '../../database/prisma.service';
+import { PasswordService } from '../../common/security/password.service';
 
 @Module({
   imports: [
@@ -15,7 +16,7 @@ import { PrismaService } from '../../database/prisma.service';
     })
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, PrismaService],
-  exports: [JwtModule]
+  providers: [AuthService, JwtStrategy, PrismaService, PasswordService],
+  exports: [JwtModule, PasswordService]
 })
 export class AuthModule {}

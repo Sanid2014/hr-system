@@ -1,28 +1,53 @@
 # HR Management SaaS (Next.js + NestJS + PostgreSQL)
 
-Multi-tenant HR Management SaaS platform scaffold with isolated company data, role-based access control, and core HR modules.
+A multi-tenant HR platform scaffold with strict company data isolation (`companyId`), role-based access control, and core HR workflows.
 
-## Tech Stack
+## Stack
 - **Frontend:** Next.js 14 (App Router), TypeScript
-- **Backend:** NestJS, Prisma ORM
+- **Backend:** NestJS + Prisma
 - **Database:** PostgreSQL
-- **Auth & RBAC:** JWT + role guard (`ADMIN`, `HR_MANAGER`, `EMPLOYEE`)
-- **AI:** PDF contract parsing service endpoint for extraction workflows
+- **Authentication:** JWT
+- **Password security:** salted scrypt hashing
+- **AI extraction:** PDF/text contract field extraction
 
-## Monorepo Structure
+## Architecture
 ```
 apps/
-  frontend/     # Next.js HR dashboard
-  backend/      # NestJS API
+  frontend/        # Dashboard UI for Admin / HR / Employee
+  backend/         # REST API + business logic
 prisma/
-  schema.prisma # Multi-tenant relational data model
-docker-compose.yml
+  schema.prisma    # Multi-tenant relational model
+docker-compose.yml # PostgreSQL service
 ```
 
-## Multi-tenant design
-All core entities include `companyId`. API services scope all reads/writes by `companyId` from authenticated user context.
+## Core Product Capabilities
+- Employee profiles (personal data, title, department, salary, contract data)
+- Attendance check-in / check-out
+- Payroll generation (base salary + bonuses - deductions)
+- Leave requests with HR/Admin approval workflow
+- Employee document records (contract/certificate metadata)
+- Admin panel APIs for company and user provisioning
+- RBAC for `ADMIN`, `HR_MANAGER`, `EMPLOYEE`
+- Company-level analytics overview
+- AI contract extraction from text or uploaded PDF (base64 payload)
 
-## Quick start
+## Multi-Company Data Isolation
+All business entities are scoped by `companyId`, and service methods use the authenticated user's company context before reading or writing data.
+
+## API Highlights
+- `POST /auth/login`
+- `POST /companies` (ADMIN)
+- `POST /users` (ADMIN)
+- `GET|POST /employees` (ADMIN/HR)
+- `POST /attendance/check-in|check-out` (EMPLOYEE)
+- `POST /payroll` (ADMIN/HR)
+- `POST /leaves/request` (EMPLOYEE)
+- `PATCH /leaves/:id/review` (ADMIN/HR)
+- `POST /documents` (ADMIN/HR)
+- `GET /dashboard/overview`
+- `POST /ai/contracts/extract` (ADMIN/HR)
+
+## Quick Start
 1. Start PostgreSQL
    ```bash
    docker compose up -d db
@@ -40,13 +65,3 @@ All core entities include `companyId`. API services scope all reads/writes by `c
    npm install
    npm run dev
    ```
-
-## Core modules
-- Company administration
-- Employee management
-- Attendance check-in/check-out
-- Payroll with bonuses and deductions
-- Leave request + HR approval/rejection
-- Employee document metadata + file links
-- Dashboard analytics
-- AI contract extraction endpoint

@@ -10,6 +10,7 @@ import { LeavesModule } from './modules/leaves/leaves.module';
 import { DocumentsModule } from './modules/documents/documents.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { AiExtractorModule } from './modules/ai-extractor/ai-extractor.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -22,7 +23,8 @@ import { AiExtractorModule } from './modules/ai-extractor/ai-extractor.module';
     LeavesModule,
     DocumentsModule,
     DashboardModule,
-    AiExtractorModule
+    AiExtractorModule,
+    UsersModule
   ],
   providers: [PrismaService]
 })

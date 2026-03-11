@@ -1,4 +1,4 @@
-import { Controller, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Controller, Post, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { CurrentUser, AuthUser } from '../../common/decorators/current-user.decorator';
 import { AttendanceService } from './attendance.service';
@@ -10,11 +10,13 @@ export class AttendanceController {
 
   @Post('check-in')
   checkIn(@CurrentUser() user: AuthUser) {
-    return this.attendanceService.checkIn(user.companyId, user.employeeId!);
+    if (!user.employeeId) throw new BadRequestException('Employee account required for attendance check-in');
+    return this.attendanceService.checkIn(user.companyId, user.employeeId);
   }
 
   @Post('check-out')
   checkOut(@CurrentUser() user: AuthUser) {
-    return this.attendanceService.checkOut(user.companyId, user.employeeId!);
+    if (!user.employeeId) throw new BadRequestException('Employee account required for attendance check-out');
+    return this.attendanceService.checkOut(user.companyId, user.employeeId);
   }
 }
