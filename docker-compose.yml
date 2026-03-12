@@ -1,0 +1,16 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:16
+    container_name: hr_saas_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hr_saas
+      POSTGRES_USER: hr_user
+      POSTGRES_PASSWORD: hr_password
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:
